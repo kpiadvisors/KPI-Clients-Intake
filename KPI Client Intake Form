@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KPI Advisors Client Intake Form</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0E3461;--gold:#F3BE22;--gold-dark:#c49a0f;
+  --bg:#fff;--bg2:#f5f5f5;--border:#e0e0e0;--text:#111;--text2:#666;
+  --easy-bg:#EAF3DE;--easy-text:#3B6D11;
+  --med-bg:#FAEEDA;--med-text:#854F0B;
+  --hard-bg:#FCEBEB;--hard-text:#A32D2D;
+}
+body{font-family:'Outfit',sans-serif;background:#eef0f4;min-height:100vh;padding:2rem 1rem}
+.wrap{max-width:780px;margin:0 auto;padding-bottom:3rem}
+
+
+/* HEADER */
+.hdr{background:var(--navy);color:#fff;padding:1.25rem 1.5rem;border-radius:12px 12px 0 0;display:flex;align-items:center;gap:12px}
+.hdr-icon{width:36px;height:36px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hdr-icon svg{width:18px;height:18px}
+.hdr-title{font-size:17px;font-weight:700;letter-spacing:.01em}
+.hdr-sub{font-size:12px;opacity:.7;font-weight:400;margin-top:1px}
+.hdr-badge{margin-left:auto;background:rgba(243,190,34,.15);border:1px solid rgba(243,190,34,.35);color:var(--gold);font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;white-space:nowrap}
+
+/* CLIENT ROW */
+.client-row{background:var(--bg);border:0.5px solid var(--border);border-top:none;padding:1rem 1.5rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:540px){.client-row{grid-template-columns:1fr}}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.field input{width:100%;font-family:inherit;font-size:13px;padding:6px 10px;border:0.5px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--text);outline:none}
+.field input:focus{border-color:var(--navy);box-shadow:0 0 0 2px rgba(14,52,97,.12)}
+
+/* PROGRESS */
+.progress-bar{height:4px;background:var(--border)}
+.progress-fill{height:100%;background:var(--gold);transition:width .3s ease}
+
+/* QUESTIONS */
+.content{background:var(--bg);border:0.5px solid var(--border);border-top:none;padding:1.5rem}
+.q-block{margin-bottom:1.75rem;padding-bottom:1.75rem;border-bottom:0.5px solid var(--border)}
+.q-block:last-of-type{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.q-num{display:inline-block;background:var(--navy);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;margin-bottom:8px}
+.q-text{font-size:15px;font-weight:600;color:var(--text);margin-bottom:3px;line-height:1.4}
+.q-hint{font-size:11px;color:var(--text2);margin-bottom:11px;font-style:italic}
+.options{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;align-items:center;gap:10px;padding:9px 12px;border:0.5px solid var(--border);border-radius:6px;cursor:pointer;transition:border-color .15s,background .15s;background:var(--bg);user-select:none}
+.opt:hover{border-color:var(--navy);background:var(--bg2)}
+.opt.selected{border-color:var(--navy);background:rgba(14,52,97,.06)}
+.opt input[type=checkbox]{accent-color:var(--navy);width:15px;height:15px;flex-shrink:0}
+.opt-label{font-size:14px;color:var(--text);flex:1}
+.opt-pts{font-size:11px;font-weight:700;color:var(--text2);background:var(--bg2);border:0.5px solid var(--border);padding:2px 7px;border-radius:20px;white-space:nowrap}
+.opt.selected .opt-pts{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* SCORE BAR */
+.score-bar{background:var(--bg);border:0.5px solid var(--border);border-top:none;padding:1rem 1.5rem;display:flex;align-items:center;gap:16px;position:sticky;bottom:0;z-index:10;box-shadow:0 -3px 10px rgba(0,0,0,.07)}
+.score-info{display:flex;align-items:baseline;gap:6px}
+.score-num{font-size:28px;font-weight:700;color:var(--navy)}
+.score-lbl{font-size:13px;color:var(--text2)}
+.ans-count{font-size:12px;color:var(--text2);margin-left:auto}
+
+/* SUBMIT AREA */
+.submit-area{background:var(--bg);border:0.5px solid var(--border);border-top:none;padding:1.25rem 1.5rem;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.btn-submit{background:var(--navy);color:#fff;border:none;font-family:inherit;font-size:14px;font-weight:700;padding:11px 28px;border-radius:6px;cursor:pointer;transition:opacity .15s;display:inline-flex;align-items:center;gap:8px}
+.btn-submit:hover:not(:disabled){opacity:.85}
+.btn-submit:disabled{opacity:.35;cursor:not-allowed}
+.submit-hint{font-size:12px;color:var(--text2)}
+.err-msg{font-size:12px;color:var(--hard-text);font-weight:600;display:none}
+
+/* FOOTER */
+.footer{background:var(--navy);color:rgba(255,255,255,.5);font-size:11px;padding:.75rem 1.5rem;display:flex;justify-content:space-between;border-radius:0 0 12px 12px}
+.footer-gold{color:var(--gold)}
+
+/* SUCCESS VIEW */
+.success-section{background:var(--bg);border:0.5px solid var(--border);border-top:none;padding:2.5rem 1.5rem;text-align:center}
+.success-icon{width:64px;height:64px;background:var(--easy-bg);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;color:var(--easy-text)}
+.success-title{font-size:22px;font-weight:700;color:var(--text);margin-bottom:8px}
+.success-sub{font-size:14px;color:var(--text2);line-height:1.5;margin-bottom:1.5rem}
+.success-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:8px;padding:1rem 1.25rem;display:inline-block;text-align:left;margin-bottom:1.5rem;min-width:260px}
+.success-card-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:4px 0;gap:16px}
+.success-card-lbl{color:var(--text2)}
+.success-card-val{font-weight:600;color:var(--text)}
+.tier-badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:700}
+.tier-easy{background:var(--easy-bg);color:var(--easy-text)}
+.tier-medium{background:var(--med-bg);color:var(--med-text)}
+.tier-hard{background:var(--hard-bg);color:var(--hard-text)}
+.btn-new{background:var(--navy);color:#fff;border:none;font-family:inherit;font-size:13px;font-weight:700;padding:10px 24px;border-radius:6px;cursor:pointer;transition:opacity .15s}
+.btn-new:hover{opacity:.85}
+
+/* SPINNER */
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+</style>
+</head>
+<body>
+
+
+<!-- ==============================  INTAKE VIEW  ============================== -->
+<div id="intakeView" class="wrap">
+
+  <div class="hdr">
+    <div class="hdr-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0E3461" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 8.5a5.5 5.5 0 0 0-5.5-5.5"/><path d="M15.5 3a5.5 5.5 0 0 0 0 11"/><path d="m12 12 2 2"/></svg>
+    </div>
+    <div>
+      <div class="hdr-title">KPI Advisors Client Intake Form</div>
+      <div class="hdr-sub">Internal Classification Tool</div>
+    </div>
+    <div class="hdr-badge">Internal use only</div>
+  </div>
+
+  <div class="client-row">
+    <div class="field"><label>Client name</label><input type="text" id="clientName" placeholder="e.g. John Smith"></div>
+    <div class="field"><label>Prepared by</label><input type="text" id="prepBy" value="KPI Advisors"></div>
+    <div class="field"><label>Date</label><input type="text" id="intakeDate"></div>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+  <div class="content">
+
+    <div class="q-block">
+      <div class="q-num">Q1</div>
+      <div class="q-text">What REI strategies do you use?</div>
+      <div class="q-hint">Select all that apply</div>
+      <div class="options" data-q="q1">
+        <label class="opt"><input type="checkbox" name="q1" value="1"><span class="opt-label">LTR / basic STR only</span><span class="opt-pts">1 pt</span></label>
+        <label class="opt"><input type="checkbox" name="q1" value="2"><span class="opt-label">Wholesale (low volume)</span><span class="opt-pts">2 pts</span></label>
+        <label class="opt"><input type="checkbox" name="q1" value="3"><span class="opt-label">Flips (1–2 active)</span><span class="opt-pts">3 pts</span></label>
+        <label class="opt"><input type="checkbox" name="q1" value="5"><span class="opt-label">Wraps / multiple flips / high-volume wholesale</span><span class="opt-pts">5 pts</span></label>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-num">Q2</div>
+      <div class="q-text">Do you have specialized rental models?</div>
+      <div class="q-hint">MTR, co-living, sober living — select all that apply</div>
+      <div class="options" data-q="q2">
+        <label class="opt"><input type="checkbox" name="q2" value="0"><span class="opt-label">No specialized models</span><span class="opt-pts">0 pts</span></label>
+        <label class="opt"><input type="checkbox" name="q2" value="1"><span class="opt-label">Yes — MTR, co-living, or sober living</span><span class="opt-pts">1 pt</span></label>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-num">Q3</div>
+      <div class="q-text">How many properties / assets do you have?</div>
+      <div class="q-hint">Select the range that applies</div>
+      <div class="options" data-q="q3">
+        <label class="opt"><input type="checkbox" name="q3" value="1"><span class="opt-label">1–5 properties</span><span class="opt-pts">1 pt</span></label>
+        <label class="opt"><input type="checkbox" name="q3" value="2"><span class="opt-label">5–10 properties</span><span class="opt-pts">2 pts</span></label>
+        <label class="opt"><input type="checkbox" name="q3" value="4"><span class="opt-label">10+ properties</span><span class="opt-pts">4 pts</span></label>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-num">Q4</div>
+      <div class="q-text">How many total entities do you operate?</div>
+      <div class="q-hint">LLCs, corps, trusts — select the range that applies</div>
+      <div class="options" data-q="q4">
+        <label class="opt"><input type="checkbox" name="q4" value="1"><span class="opt-label">1–2 entities</span><span class="opt-pts">1 pt</span></label>
+        <label class="opt"><input type="checkbox" name="q4" value="2"><span class="opt-label">3–4 entities</span><span class="opt-pts">2 pts</span></label>
+        <label class="opt"><input type="checkbox" name="q4" value="4"><span class="opt-label">4+ entities</span><span class="opt-pts">4 pts</span></label>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-num">Q5</div>
+      <div class="q-text">Do you have a non-REI business?</div>
+      <div class="q-hint">Select all that apply</div>
+      <div class="options" data-q="q5">
+        <label class="opt"><input type="checkbox" name="q5" value="0"><span class="opt-label">No — REI only</span><span class="opt-pts">0 pts</span></label>
+        <label class="opt"><input type="checkbox" name="q5" value="1"><span class="opt-label">Simple (service-based, low transactions)</span><span class="opt-pts">1 pt</span></label>
+        <label class="opt"><input type="checkbox" name="q5" value="2"><span class="opt-label">Active (moderate operations / some payroll)</span><span class="opt-pts">2 pts</span></label>
+        <label class="opt"><input type="checkbox" name="q5" value="4"><span class="opt-label">Complex (inventory / COGS / payroll-heavy)</span><span class="opt-pts">4 pts</span></label>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-num">Q6</div>
+      <div class="q-text">How often do entities transfer money between each other?</div>
+      <div class="q-hint">Select all that apply</div>
+      <div class="options" data-q="q6">
+        <label class="opt"><input type="checkbox" name="q6" value="0"><span class="opt-label">Never — fully separate</span><span class="opt-pts">0 pts</span></label>
+        <label class="opt"><input type="checkbox" name="q6" value="2"><span class="opt-label">Occasionally (a few times per year)</span><span class="opt-pts">2 pts</span></label>
+        <label class="opt"><input type="checkbox" name="q6" value="4"><span class="opt-label">Frequently or unclear</span><span class="opt-pts">4 pts</span></label>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-num">Q7</div>
+      <div class="q-text">What is your overall transaction volume?</div>
+      <div class="q-hint">Across all entities and accounts</div>
+      <div class="options" data-q="q7">
+        <label class="opt"><input type="checkbox" name="q7" value="1"><span class="opt-label">Low — minimal monthly activity</span><span class="opt-pts">1 pt</span></label>
+        <label class="opt"><input type="checkbox" name="q7" value="2"><span class="opt-label">Moderate — regular deal flow</span><span class="opt-pts">2 pts</span></label>
+        <label class="opt"><input type="checkbox" name="q7" value="4"><span class="opt-label">High — heavy ongoing activity</span><span class="opt-pts">4 pts</span></label>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-num">Q8</div>
+      <div class="q-text">What types of financing do you use?</div>
+      <div class="q-hint">Select all that apply</div>
+      <div class="options" data-q="q8">
+        <label class="opt"><input type="checkbox" name="q8" value="1"><span class="opt-label">Simple / conventional mortgage only</span><span class="opt-pts">1 pt</span></label>
+        <label class="opt"><input type="checkbox" name="q8" value="2"><span class="opt-label">Multiple loans / some private money</span><span class="opt-pts">2 pts</span></label>
+        <label class="opt"><input type="checkbox" name="q8" value="4"><span class="opt-label">Hard money / PML / seller financing / wraps</span><span class="opt-pts">4 pts</span></label>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-num">Q9</div>
+      <div class="q-text">How would you describe the current bookkeeping condition?</div>
+      <div class="q-hint">Select the option that best applies</div>
+      <div class="options" data-q="q9">
+        <label class="opt"><input type="checkbox" name="q9" value="1"><span class="opt-label">Clean / up to date</span><span class="opt-pts">1 pt</span></label>
+        <label class="opt"><input type="checkbox" name="q9" value="2"><span class="opt-label">Some corrections needed</span><span class="opt-pts">2 pts</span></label>
+        <label class="opt"><input type="checkbox" name="q9" value="5"><span class="opt-label">Messy / needs cleanup or reconstruction</span><span class="opt-pts">5 pts</span></label>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-num">Q10</div>
+      <div class="q-text">How involved are you in active deals?</div>
+      <div class="q-hint">Select all that apply</div>
+      <div class="options" data-q="q10">
+        <label class="opt"><input type="checkbox" name="q10" value="1"><span class="opt-label">Passive — rentals only, no active transactions</span><span class="opt-pts">1 pt</span></label>
+        <label class="opt"><input type="checkbox" name="q10" value="2"><span class="opt-label">Occasional deals (wholesale / flips)</span><span class="opt-pts">2 pts</span></label>
+        <label class="opt"><input type="checkbox" name="q10" value="4"><span class="opt-label">Active pipeline — multiple ongoing deals</span><span class="opt-pts">4 pts</span></label>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="score-bar">
+    <div class="score-info">
+      <span class="score-num" id="scoreNum">0</span>
+      <span class="score-lbl">pts</span>
+    </div>
+    <span class="ans-count" id="ansCount">0 of 10 answered</span>
+  </div>
+
+  <div class="submit-area">
+    <button class="btn-submit" id="submitBtn" onclick="submitForm()" disabled>
+      <span id="btnLabel">Submit intake form</span>
+      <span class="spinner" id="spinner"></span>
+    </button>
+    <span class="submit-hint" id="submitHint">Answer all 10 questions to submit</span>
+    <span class="err-msg" id="errMsg"></span>
+  </div>
+
+  <div class="footer">
+    <span class="footer-gold">KPI Advisors</span>
+    <span>kpiadvisors.co &nbsp;·&nbsp; Client Intake Form &nbsp;·&nbsp; Internal use only</span>
+  </div>
+
+<!-- Hidden form managed by Formspree Ajax SDK -->
+<form id="fsForm" style="display:none" novalidate>
+  <div id="fsDone" data-fs-success></div>
+  <div id="fsErrBox" data-fs-error></div>
+  <button type="submit" id="fsTrigger" data-fs-submit-btn></button>
+</form>
+
+</div><!-- /intakeView -->
+
+
+<!-- ==============================  SUCCESS VIEW  ============================== -->
+<div id="successView" class="wrap" style="display:none">
+
+  <div class="hdr">
+    <div class="hdr-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0E3461" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    </div>
+    <div>
+      <div class="hdr-title">Form submitted</div>
+      <div class="hdr-sub">Internal Classification Tool</div>
+    </div>
+    <div class="hdr-badge">Internal use only</div>
+  </div>
+
+  <div class="success-section">
+    <div class="success-icon">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    </div>
+    <div class="success-title">Thank you — intake received!</div>
+    <div class="success-sub">The KPI Advisors team has been notified and will be in touch shortly.</div>
+    <div class="success-card">
+      <div class="success-card-row"><span class="success-card-lbl">Client</span><span class="success-card-val" id="sClient">—</span></div>
+      <div class="success-card-row"><span class="success-card-lbl">Date</span><span class="success-card-val" id="sDate">—</span></div>
+      <div class="success-card-row"><span class="success-card-lbl">Score</span><span class="success-card-val" id="sScore">—</span></div>
+      <div class="success-card-row"><span class="success-card-lbl">Classification</span><span id="sTier">—</span></div>
+    </div>
+    <br>
+    <button class="btn-new" onclick="resetForm()">Submit another intake</button>
+  </div>
+
+  <div class="footer">
+    <span class="footer-gold">KPI Advisors</span>
+    <span>kpiadvisors.co &nbsp;·&nbsp; Client Intake Form &nbsp;·&nbsp; Internal use only</span>
+  </div>
+
+</div><!-- /successView -->
+
+
+<script>
+// ─────────────────────────────────────────────────────────────────
+//  ★  REPLACE WITH YOUR FORMSPREE FORM ID  ★
+//  Sign up free at formspree.io → New Form → copy the ID from
+//  your endpoint URL: https://formspree.io/f/YOUR_ID_HERE
+// ─────────────────────────────────────────────────────────────────
+var FORM_ID = 'mgorpavn';
+
+// ── INIT ──────────────────────────────────────────────
+var today = new Date();
+document.getElementById('intakeDate').value =
+  (today.getMonth()+1) + '/' + today.getDate() + '/' + today.getFullYear();
+
+var qNames = ['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10'];
+var sel = {};
+qNames.forEach(function(q){ sel[q] = new Set(); });
+
+var qLabels = [
+  'REI Strategies', 'Specialized Rental Models', 'Properties / Assets',
+  'Total Entities', 'Non-REI Business', 'Intercompany Transfers',
+  'Transaction Volume', 'Financing Types', 'Bookkeeping Condition', 'Active Deal Involvement'
+];
+
+var optLabels = {
+  q1:  {'1':'LTR / basic STR', '2':'Wholesale (low volume)', '3':'Flips (1–2 active)', '5':'Wraps / multi-flip / high-vol wholesale'},
+  q2:  {'0':'No specialized models', '1':'Yes — MTR / co-living / sober living'},
+  q3:  {'1':'1–5 properties', '2':'5–10 properties', '4':'10+ properties'},
+  q4:  {'1':'1–2 entities', '2':'3–4 entities', '4':'4+ entities'},
+  q5:  {'0':'No — REI only', '1':'Simple (service-based)', '2':'Active (moderate ops)', '4':'Complex (inventory / payroll-heavy)'},
+  q6:  {'0':'Never — fully separate', '2':'Occasionally', '4':'Frequently / unclear'},
+  q7:  {'1':'Low', '2':'Moderate', '4':'High'},
+  q8:  {'1':'Simple / conventional mortgage', '2':'Multiple loans / private money', '4':'Hard money / PML / seller financing / wraps'},
+  q9:  {'1':'Clean / up to date', '2':'Some corrections needed', '5':'Messy / needs cleanup'},
+  q10: {'1':'Passive (rentals only)', '2':'Occasional deals', '4':'Active pipeline'}
+};
+
+// ── SCORING ───────────────────────────────────────────
+function qScore(q) {
+  var vals = Array.from(sel[q]).map(Number);
+  return vals.length ? Math.max.apply(null, vals) : null;
+}
+function totalScore() {
+  return qNames.reduce(function(s,q){ var v=qScore(q); return s+(v!==null?v:0); }, 0);
+}
+function answeredCount() { return qNames.filter(function(q){ return sel[q].size>0; }).length; }
+function getTier(s, final) {
+  if (s>=25) return 'hard';
+  if (s>=15) return 'medium';
+  if (s>=8||final) return 'easy';
+  return 'none';
+}
+function isCombo() {
+  return sel['q5'].size>0 && !Array.from(sel['q5']).every(function(v){ return v==='0'; });
+}
+
+// ── TIER DATA ─────────────────────────────────────────
+var tierData = {
+  easy: {
+    title: 'Easy — Entry-Level Investor', scoreRange: '8–14 pts',
+    profile: {
+      'Strategies': ['Wholesale only (low volume)', 'Basic rentals: LTR / STR'],
+      'Portfolio':  ['Up to 5 assets / properties'],
+      'Entities':   ['1–2 entities only'],
+      'Activity':   ['No active flips', 'Minimal transactions', 'Simple financing or none']
+    },
+    scenario: 'Wholesale deals + small rental portfolio with clean books.',
+    notes: [
+      'Standard onboarding — no specialist setup required.',
+      'Re-evaluate if client adds new strategies, entities, or properties.',
+      'Entity count alone can trigger a tier upgrade — 4+ entities defaults to Medium or Hard.'
+    ]
+  },
+  medium: {
+    title: 'Medium — Active Investor', scoreRange: '15–24 pts',
+    profile: {
+      'Strategies': ['Wholesale', 'Flips — 1–2 active at a time', 'Rentals: LTR, STR, or MTR'],
+      'Portfolio':  ['5–10 assets / properties'],
+      'Entities':   ['3–4 entities'],
+      'Activity':   ['Moderate transaction volume', 'Rehab / CapEx tracking required', 'Multiple funding sources (some PML or institutional loans)']
+    },
+    scenario: 'Investor doing wholesale + a few flips + growing rental portfolio.',
+    notes: [
+      'Assign experienced staff.',
+      'Flag for upgrade if entity count grows to 4+ or wraps / complex financing is added.',
+      'Messy or commingled books on any client add complexity; flag for Hard review.'
+    ]
+  },
+  hard: {
+    title: 'Hard — Advanced Investor / Operator', scoreRange: '25+ pts',
+    profile: {
+      'Strategies':       ['Wraps / seller financing', 'Multiple flips — ongoing pipeline', 'Wholesale — high volume'],
+      'Advanced Rentals': ['Co-living', 'Sober living', 'MTR / STR mix'],
+      'Portfolio':        ['10+ properties / assets', '4+ entities'],
+      'Activity':         ['High transaction volume', 'Complex financing: PML, hard money, wraps', 'Intercompany transactions & frequent draws / reimbursements', 'Possible commingling or books requiring cleanup']
+    },
+    scenario: 'Full-scale investor running wholesale + flips + wraps + multiple rental models across several entities.',
+    notes: [
+      'Assign senior staff.',
+      'Verify insurance coverage, intercompany structures, and whether cleanup or reconstruction is needed before quoting.',
+      'Cleanup or reconstruction needed on either side defaults to Hard.',
+      'Re-evaluate scope annually.'
+    ]
+  }
+};
+
+var comboNotes = {
+  easy:   'Light combination client (REI + non-REI). Both sides low-complexity with clean, separate books. Standard onboarding. Monitor if intercompany activity or shared accounts develop.',
+  medium: 'Active combination client (REI + non-REI). Watch for intercompany transfers, shared expenses, and reimbursements. Business may fund some REI deals. Assign experienced staff.',
+  hard:   'Full portfolio combination client (REI + non-REI). Heavy intercompany activity expected. Verify for commingling, shared bank/credit accounts, frequent owner draws, and loans across entities. Cleanup often required. Assign senior staff.'
+};
+
+// ── CHECKBOXES ────────────────────────────────────────
+document.querySelectorAll('input[type=checkbox]').forEach(function(cb) {
+  cb.addEventListener('change', function() {
+    var opt = this.closest('.opt');
+    if (this.checked) { sel[this.name].add(this.value); opt.classList.add('selected'); }
+    else              { sel[this.name].delete(this.value); opt.classList.remove('selected'); }
+    updateLive();
+  });
+});
+
+// ── LIVE BAR ──────────────────────────────────────────
+function updateLive() {
+  var s=totalScore(), a=answeredCount();
+  document.getElementById('scoreNum').textContent = s;
+  document.getElementById('ansCount').textContent = a + ' of 10 answered';
+  document.getElementById('progressFill').style.width = (a/10*100)+'%';
+  var done = a===10;
+  document.getElementById('submitBtn').disabled = !done;
+  document.getElementById('submitHint').style.display = done ? 'none' : '';
+}
+
+// ── SUBMIT ────────────────────────────────────────────
+function submitForm() {
+  if (answeredCount() < 10) { showErr('Please answer all 10 questions before submitting.'); return; }
+  setLoading(true);
+  document.getElementById('errMsg').style.display = 'none';
+
+  // Populate hidden form with payload fields
+  var form  = document.getElementById('fsForm');
+  var payload = buildPayload();
+
+  // Remove any previously injected inputs
+  form.querySelectorAll('input[data-pi]').forEach(function(el){ el.remove(); });
+
+  // Inject current payload as hidden inputs
+  Object.keys(payload).forEach(function(key) {
+    var inp = document.createElement('input');
+    inp.type = 'hidden';
+    inp.name = key;
+    inp.value = String(payload[key]);
+    inp.setAttribute('data-pi', '1');
+    form.appendChild(inp);
+  });
+
+  // Watch for the SDK updating fsDone / fsErrBox
+  var observer = new MutationObserver(function() {
+    var done   = document.getElementById('fsDone');
+    var errBox = document.getElementById('fsErrBox');
+
+    // SDK reveals fsDone on success (removes hidden attr or sets display)
+    if (done && (done.textContent.trim() || !done.hasAttribute('hidden'))) {
+      // only fire once there's real content or hidden is removed
+      if (done.innerHTML.trim()) {
+        observer.disconnect();
+        setLoading(false);
+        showSuccess();
+        return;
+      }
+    }
+
+    // SDK populates fsErrBox on error
+    if (errBox && errBox.textContent.trim()) {
+      observer.disconnect();
+      setLoading(false);
+      showErr('Submission error: ' + errBox.textContent.trim());
+    }
+  });
+
+  observer.observe(form, {
+    childList: true, subtree: true,
+    attributes: true, attributeFilter: ['hidden', 'style', 'class']
+  });
+
+  // Safety timeout — stop spinning after 15 s if SDK never responds
+  setTimeout(function() {
+    observer.disconnect();
+    if (document.getElementById('spinner').style.display !== 'none') {
+      setLoading(false);
+      showErr('No response received. Please check your connection and try again.');
+    }
+  }, 15000);
+
+  // Trigger the SDK by clicking the hidden submit button
+  document.getElementById('fsTrigger').click();
+}
+
+// ── BUILD PAYLOAD ─────────────────────────────────────
+// Each field becomes a labeled row in the Formspree email —
+// structured and readable straight out of the inbox.
+function buildPayload() {
+  var s     = totalScore();
+  var tier  = getTier(s, true);
+  var td    = tierData[tier];
+  var label = {easy:'EASY', medium:'MEDIUM', hard:'HARD'}[tier];
+  var client= document.getElementById('clientName').value || '(no name)';
+  var prep  = document.getElementById('prepBy').value;
+  var date  = document.getElementById('intakeDate').value;
+  var combo = isCombo();
+
+  // Build profile text
+  var profileLines = [];
+  Object.keys(td.profile).forEach(function(cat) {
+    profileLines.push(cat + ': ' + td.profile[cat].join(' · '));
+  });
+
+  // Build notes text
+  var notesLines = ['When a client\'s activity spans multiple tiers, assign the higher tier.'].concat(td.notes);
+  if (combo) notesLines.push('Any shared bank account or intercompany loan is an automatic escalation signal.');
+
+  // Build responses
+  var responses = {};
+  qNames.forEach(function(q, i) {
+    var vals = Array.from(sel[q]).map(function(v){ return optLabels[q][v]||v; }).join(', ');
+    responses['Q' + (i+1) + ' — ' + qLabels[i]] = vals;
+  });
+
+  var payload = {
+    _subject: 'Client Intake — ' + client + ' — ' + label + ' Classification',
+
+    // ── HEADER ──
+    '01. Client Name':      client,
+    '02. Date':             date,
+    '03. Prepared By':      prep,
+    '04. Client Type':      combo ? 'Combination (REI + Non-REI)' : 'REI only',
+
+    // ── CLASSIFICATION ──
+    '05. Classification':   label + ' — ' + td.title,
+    '06. Total Score':      s + ' / 38 pts  (Range: ' + td.scoreRange + ')',
+
+    // ── RESPONSES (Q1–Q10) ──
+  };
+
+  // Merge response fields in order
+  Object.keys(responses).forEach(function(k, i) {
+    payload['  ' + (i < 9 ? '0'+(i+1) : (i+1)) + '. ' + k.replace(/^Q\d+ — /,'')] = responses[k];
+  });
+
+  // ── TIER PROFILE ──
+  payload['07. Tier Profile'] = profileLines.join('\n');
+  payload['08. Typical Scenario'] = td.scenario;
+
+  // ── COMBO NOTE ──
+  if (combo) payload['09. Combination Client Note'] = comboNotes[tier];
+
+  // ── CLASSIFICATION NOTES ──
+  payload['10. Classification Notes'] = notesLines.map(function(n){ return '→ '+n; }).join('\n');
+
+  return payload;
+}
+
+function setLoading(on) {
+  document.getElementById('submitBtn').disabled = on;
+  document.getElementById('btnLabel').textContent = on ? 'Sending…' : 'Submit intake form';
+  document.getElementById('spinner').style.display = on ? 'block' : 'none';
+}
+function showErr(msg) {
+  var el=document.getElementById('errMsg'); el.textContent=msg; el.style.display='block';
+}
+
+// ── SUCCESS ───────────────────────────────────────────
+function showSuccess() {
+  var s=totalScore(), tier=getTier(s,true);
+  var label = {easy:'EASY', medium:'MEDIUM', hard:'HARD'}[tier];
+  var cls   = {easy:'tier-easy', medium:'tier-medium', hard:'tier-hard'}[tier];
+  document.getElementById('sClient').textContent = document.getElementById('clientName').value||'(no name)';
+  document.getElementById('sDate').textContent   = document.getElementById('intakeDate').value;
+  document.getElementById('sScore').textContent  = s + ' pts';
+  document.getElementById('sTier').innerHTML = '<span class="tier-badge '+cls+'">'+label+'</span>';
+  document.getElementById('intakeView').style.display  = 'none';
+  document.getElementById('successView').style.display = 'block';
+  window.scrollTo(0,0);
+}
+
+// ── RESET ─────────────────────────────────────────────
+function resetForm() {
+  qNames.forEach(function(q){ sel[q].clear(); });
+  document.querySelectorAll('input[type=checkbox]').forEach(function(cb){ cb.checked=false; });
+  document.querySelectorAll('.opt').forEach(function(o){ o.classList.remove('selected'); });
+  document.getElementById('clientName').value='';
+  document.getElementById('prepBy').value='KPI Advisors';
+  document.getElementById('intakeDate').value=(today.getMonth()+1)+'/'+today.getDate()+'/'+today.getFullYear();
+  document.getElementById('errMsg').style.display='none';
+  document.getElementById('submitHint').style.display='';
+  document.getElementById('successView').style.display='none';
+  document.getElementById('intakeView').style.display='block';
+  window.scrollTo(0,0);
+  updateLive();
+}
+
+// ── FORMSPREE SDK INIT ────────────────────────────────
+// Called after the SDK CDN script loads (defer)
+window.formspree = window.formspree || function() {
+  (formspree.q = formspree.q || []).push(arguments);
+};
+formspree('initForm', { formElement: '#fsForm', formId: 'mgorpavn' });
+
+updateLive();
+</script>
+
+<!-- Formspree Ajax SDK (official — handles CORS correctly from any origin) -->
+<script src="https://unpkg.com/@formspree/ajax@1" defer></script>
+</body>
+</html>
